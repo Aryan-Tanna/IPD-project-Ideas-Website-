@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPD Project Ideas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0c22;
+            --primary-color: #9f55ff;
+            --secondary-color: #5d55fa;
+            --accent-color: #00ffff;
+            --text-color: #f0f0f0;
+            --text-muted-color: #b0b0b0;
+        }
+
+        body {
+            height: 200vh;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            background: var(--bg-color);
+        }
+
+        #aurora-background {
+            position: fixed;
+           
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at 20% 80%, hsla(260, 100%, 50%, 0.2) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 30%, hsla(180, 100%, 50%, 0.2) 0%, transparent 50%);
+            animation: aurora 20s infinite alternate;
+        }
+
+        @keyframes aurora {
+            from { transform: rotate(0deg) scale(2); }
+            to { transform: rotate(360deg) scale(3); }
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            padding: 2rem;
+            z-index: 1;
+            transform: scale(0.95);
+            transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
+            visibility: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 2;
+            visibility: visible;
+        }
+        
+        .slide.exiting {
+            opacity: 0;
+            transform: scale(1.05);
+            z-index: 1;
+        }
+
+        .slide-content {
+            text-align: center;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .animated-item {
+            
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .active .animated-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 900;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px var(--primary-color), 0 0 35px var(--primary-color);
+            letter-spacing: 2px;
+        }
+
+        h2{
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 2rem;
+            text-shadow: 0 0 15px var(--accent-color);
+        }
+             h3{
+                font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 2rem;
+            text-shadow: 0 0 15px var(--accent-color);
+             }
+        p {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            max-width: 800px;
+            margin: 0 auto 1.5rem auto;
+            line-height: 1.8;
+            color: var(--text-muted-color);
+        }
+        
+        .slide-content > p {
+             color: var(--text-color);
+        }
+
+        .team-members {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: var(--text-muted-color);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem 2rem;
+        }
+
+        .nav-controls {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(0,0,0,0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-button {
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.5);
+        }
+
+        .nav-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 25px rgba(138, 43, 226, 0.8);
+        }
+
+        #slide-counter {
+            font-weight: 700;
+            color: var(--text-color);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .grid-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            transition: transform 0.4s, box-shadow 0.4s;
+            will-change: transform;
+        }
+        
+        .grid-item:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2), 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .grid-item h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+            text-align: left;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        li {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        li svg {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            color: var(--accent-color);
+            margin-right: 0.75rem;
+            margin-top: 4px;
+        }
+        .headd{
+            font-size: 4rem;
+            padding-bottom: 50px;
+        }
+        .h{
+            font-size: 3rem;
+        }
+        .a{
+            display: inline;
+            font-size: 2rem;
+            
+        }
+        .b{font-size: 2rem;
+            display: inline-block;
+            align-content: center;
+            justify-content: center;
+            
+        }
+    </style>
+</head>
+<body>
+    <div id="aurora-background"></div>
+    <canvas id="particle-canvas"></canvas>
+
+    <div id="slide-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div class="slide-content">
+                <h1 class="animated-item headd" style="transition-delay: 0.2s;">IPD PROJECT IDEAS</h1>
+            </div>
+        </div>
+
+        <!-- Slide 2: Team Members -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Team Members</h2>
+                <div class="team-members">
+                    <span class="animated-item h" style="transition-delay: 0.4s;">Parth Shah - D108</span>
+                    <span class="animated-item h" style="transition-delay: 0.5s;">Anjali Sinha - D111</span>
+                    <span class="animated-item h" style="transition-delay: 0.6s;">Meet Tank - D117</span>
+                    <span class="animated-item h" style="transition-delay: 0.7s;">Aryan Tanna - D118</span>
+                    <span class="animated-item h" style="transition-delay: 0.8s;">Ishaan Vorani - D124</span>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Project-1 <br>QSearch – Quantum Semantic Search Engine</h2>
+                <p class="animated-item a " style="transition-delay: 0.4s;">QSearch is a search engine powered by Grover’s Algorithm (a quantum search algorithm). It searches for semantic matches in a text database based on meaning, not just keywords — like Google, but optimized with quantum circuits.</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">QSearch: The Need</h2>
+                <div class="grid-container">
+                    <div class="grid-item animated-item" style="transition-delay: 0.4s;"><h3>Keyword Limitations</h3><p>Classical search misses semantic context.</p></div>
+                    <div class="grid-item animated-item" style="transition-delay: 0.5s;"><h3>Massive Datasets</h3><p>Inefficient for huge legal or corporate document repositories.</p></div>
+                    <div class="grid-item animated-item" style="transition-delay: 0.6s;"><h3>Slow NLP Models</h3><p>Models like BERT and GPTs are computationally expensive.</p></div>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">QSearch: The Solution</h2>
+                <div class="grid-container">
+                    <div class="grid-item animated-item" style="transition-delay: 0.4s;"><h3>AI Powers</h3><ul><li>Understands Human Language</li><li>Semantic Retrieval</li><li>Learns from User Feedback</li></ul></div>
+                    <div class="grid-item animated-item" style="transition-delay: 0.6s;"><h3>Quantum Edge</h3><ul><li>Grover's Algorithm</li><li>Searches in Superposition</li><li>Quantum NLP Vectors</li></ul></div>
+                </div>
+            </div>
+        </div>
+        <!-- Project 1: QClassify -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">QClassify – Quantum-Enhanced Image Classifier</h2>
+                <p class="animated-item a " style="transition-delay: 0.4s;">QClassify is a hybrid model that uses Quantum Machine Learning (QML) to classify images (e.g., cat vs dog, healthy vs diseased leaves) using quantum-enhanced feature extraction and classification. It blends classical image preprocessing with quantum circuits to speed up and optimize the classification process.</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">QClassify: The Need</h2>
+                <div class="grid-container">
+                    <div class="grid-item animated-item" style="transition-delay: 0.4s;"><h3>Slow Classification</h3><p>Classical ML is slow for huge image datasets.</p></div>
+                    <div class="grid-item animated-item" style="transition-delay: 0.5s;"><h3>Complex Features</h3><p>Large feature spaces are difficult to optimize.</p></div>
+                    <div class="grid-item animated-item" style="transition-delay: 0.6s;"><h3>Intensive Training</h3><p>Deep learning models require days/weeks and high-end GPUs.</p></div>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">QClassify: The Solution</h2>
+                <div class="grid-container">
+                    <div class="grid-item animated-item" style="transition-delay: 0.4s;"><h3>AI Powers</h3><ul><li>Pattern Recognition</li><li>High Accuracy</li><li>Self-Learning</li></ul></div>
+                    <div class="grid-item animated-item" style="transition-delay: 0.6s;"><h3>Quantum Edge</h3><ul><li>Exponential Feature Mapping</li><li>Faster Classification</li><li>Hybrid Advantage</li></ul></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project 2: QSearch -->
+        
+
+        <!-- Project 3: GSS -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Project 2: Government Scheme Simplifier</h2>
+                <p class="animated-item a " style="transition-delay: 0.4s;">GSS is a smart platform aimed at making government welfare schemes easier to discover and access.
+
+It centralizes information from multiple levels of government — national, state, and local — into one unified system.
+
+The goal is to ensure transparency, inclusion, and to assist users in navigating the complex ecosystem of public benefit programs.</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">GSS: The Need</h2>
+                <ul class="animated-item b h" style="transition-delay: 0.4s;">
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>Low awareness and scattered information about schemes.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>Complex systems are not user-friendly for target users.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>A smarter, more inclusive, and faster solution is required.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">GSS: Why AI is Necessary</h2>
+                <ul class="animated-item b h" style="transition-delay: 0.4s;">
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>To understand user intent, not just clicks.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>Supports voice and regional language queries.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>Matches user profiles with the best-fit schemes.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>Transforms from a static tool to a smart assistant.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Project 4: AI vs AI -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Project 3: AI vs AI </h2><h3 class="animated-item headd" style="transition-delay: 0.2s;">Cyber Attack Simulation</h3>
+                <p class="animated-item a" style="transition-delay: 0.4s;">In today’s world, cyberattacks are becoming smarter — powered by AI.
+
+Our project simulates a real-world AI-vs-AI scenario:
+        Red Team: An AI attacker that learns to breach    
+        networks.
+        Blue Team: An AI defender trained to detect  and stop it.
+
+This creates an interactive battlefield of evolving cyber offense and defenses
+.</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Cyber Sim: The Need</h2>
+                <ul class="animated-item b" style="transition-delay: 0.4s;">
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><zap/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Evolving Threats: Attackers are using AI to bypass traditional security.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><zap/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Gap in Realistic Simulation: Most systems only detect — they don’t simulate AI attackers.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><zap/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Training & Testing Ground: A safe space to test new defenses and train cybersecurity tools.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><zap/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Mimics real-world situations where both sides use AI.</li>
+                    
+                </ul>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Cyber Sim: How It Works</h2>
+                <div class="grid-container">
+                    <div class="grid-item animated-item" style="transition-delay: 0.4s;"><h3>Red Team (Attacker)</h3><p>Trained using CyberBattleSim + DQN agent to dynamically exploit network vulnerabilities.</p></div>
+                    <div class="grid-item animated-item" style="transition-delay: 0.6s;"><h3>Blue Team (Defender)</h3><p>Trained on real network data using ML models (Isolation Forest, Autoencoder) to flag anomalies.</p></div>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Cyber Sim: Why AI is Essential</h2>
+                <ul class="animated-item b" style="transition-delay: 0.4s;">
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><zap/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>AI-powered attackers adapt, so defenses must too.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><zap/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>AI detects complex threats faster than humans.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><zap/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Both attacker and defender improve through training.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><zap/><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Handles large, dynamic network traffic efficiently.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Project 5: Adversarial Legal AI -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Adversarial Legal AI</h2>
+                <p class="animated-item a" style="transition-delay: 0.4s;">Adversarial Legal AI is a system where two AI agents simulate a legal battle by arguing opposite sides of a case. Each AI is trained with legal strategies or philosophies and debates using laws, case facts, and precedents. It helps test argument strength, reveal biases, and generate new insights for legal research, education, and AI development.</p>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Legal AI: The Need</h2>
+                <ul class="animated-item b" style="transition-delay: 0.4s;">
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Helps lawyers simulate opposing arguments to prepare rebuttals.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>An education tool for law students to analyze AI-generated arguments.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Adversarial training exposes flaws and biases in AI reasoning.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="animated-item headd" style="transition-delay: 0.2s;">Legal AI: Why AI is Necessary</h2>
+                <ul class="animated-item b" style="transition-delay: 0.4s;">
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>To simulate realistic, automated legal debates.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>To stress-test AI reasoning and detect flaws.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>AIs can improve their legal strategy through self-play.</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>To compare the effectiveness of different legal thinking styles.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 20: Thank You -->
+        <div class="slide">
+            <div class="slide-content">
+                <h1 class="animated-item headd" style="transition-delay: 0.2s;">Thank You</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button id="prevBtn" class="nav-button">Prev</button>
+        <span id="slide-counter">1 / 20</span>
+        <button id="nextBtn" class="nav-button">Next</button>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideCounter = document.getElementById('slide-counter');
+        const gridItems = document.querySelectorAll('.grid-item');
+
+        let currentSlide = 0;
+        let isAnimating = false;
+
+        function updateCounter() {
+            slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        function showSlide(index) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const oldSlide = slides[currentSlide];
+            const newSlide = slides[index];
+            
+            oldSlide.classList.add('exiting');
+            newSlide.classList.add('active');
+
+            currentSlide = index;
+            updateCounter();
+
+            setTimeout(() => {
+                oldSlide.classList.remove('active', 'exiting');
+                isAnimating = false;
+            }, 700);
+        }
+     // A small buffer to prevent the code from firing on tiny scrolls
+let lastScrollY = window.scrollY; // Initialize with the current scroll position
+
+window.addEventListener('scroll', () => {
+  const currentScrollY = window.scrollY;
+
+  if (currentScrollY > lastScrollY) {
+    // User is scrolling down
+    console.log('Scrolling Down!');
+    // Add your desired logic here for when the user scrolls down
+  } else if (currentScrollY < lastScrollY) {
+    // User is scrolling up (optional: if you need to detect both directions)
+    console.log('Scrolling Up!');
+  }
+
+  lastScrollY = currentScrollY; // Update the last scroll position for the next event
+});
+        nextBtn.addEventListener('click', () => showSlide((currentSlide + 1) % slides.length));
+        prevBtn.addEventListener('click', () => showSlide((currentSlide - 1 + slides.length) % slides.length));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {nextBtn.click(); console.log("Scrolling Down");}
+            else if (e.key === 'ArrowLeft') prevBtn.click();
+        });
+
+        gridItems.forEach(item => {
+            item.addEventListener('mousemove', (e) => {
+                const rect = item.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const { width, height } = rect;
+                const rotateX = (y / height - 0.5) * -15;
+                const rotateY = (x / width - 0.5) * 15;
+                item.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+            });
+            item.addEventListener('mouseleave', () => {
+                item.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+            });
+        });
+
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 1;
+                this.speedX = (Math.random() * 2 - 1) * 0.5;
+                this.speedY = (Math.random() * 2 - 1) * 0.5;
+                this.color = 'rgba(0, 255, 255, 0.7)';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            let numberOfParticles = (canvas.width * canvas.height) / 12000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            connectParticles();
+            requestAnimationFrame(animateParticles);
+        }
+
+        function connectParticles() {
+            let opacityValue = 1;
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let distance = Math.sqrt(
+                        (particles[a].x - particles[b].x) * (particles[a].x - particles[b].x) +
+                        (particles[a].y - particles[b].y) * (particles[a].y - particles[b].y)
+                    );
+                    if (distance < 120) {
+                        opacityValue = 1 - (distance / 120);
+                        ctx.strokeStyle = `rgba(0, 255, 255, ${opacityValue})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        
+        resizeCanvas();
+        animateParticles();
+        updateCounter();
+    </script>
+</body>
+</html>
